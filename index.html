@@ -4,12 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>台灣麻雀計分器</title>
+
+    <!-- ================= PWA & iOS 主畫面設定 ================= -->
+    <meta name="theme-color" content="#316a30">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="麻雀計分">
+    
+    <!-- 網頁分頁 Icon -->
+    <link rel="icon" href="icon.png">
+    
+    <!-- iOS 主畫面 Icon (完美支援 Safari) -->
+    <link rel="apple-touch-icon" href="icon.png">
+    <!-- ======================================================== -->
+
     <!-- 使用 Font Awesome 圖示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --bg-color: #f5f5f5;
-            --header-bg: #316a30; /* 對齊圖中深綠色 */
+            --header-bg: #316a30; 
             --card-bg: #ffffff;
             --text-dark: #333333;
             --text-green: #316a30;
@@ -28,6 +42,7 @@
             flex-direction: column;
             height: 100vh;
             overflow: hidden;
+            -webkit-user-select: none; /* 禁用選擇，令PWA更似原生APP */
         }
 
         /* 頂部 */
@@ -145,6 +160,7 @@
         .modal-content {
             background: white; width: 100%; border-radius: 20px 20px 0 0; padding: 20px;
             animation: slideUp 0.2s ease-out; max-width: 600px;
+            padding-bottom: env(safe-area-inset-bottom, 20px);
         }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         
@@ -173,22 +189,14 @@
         /* ================= 設定頁面樣式 ================= */
         .page-content { padding: 15px; max-width: 500px; margin: 0 auto; padding-bottom: 30px;}
         
-        /* 四格玩家設定 */
-        .player-settings-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 25px;
-        }
+        .player-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 25px; }
         .player-setting-card {
             background: white; border-radius: 12px; padding: 15px 10px;
             display: flex; flex-direction: column; align-items: center; gap: 10px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #eee;
         }
-        .player-setting-card .p-label {
-            color: var(--text-green); font-weight: bold; font-size: 14px;
-        }
-        .player-setting-card .p-emoji {
-            font-size: 40px; line-height: 1; cursor: pointer;
-            transition: transform 0.2s;
-        }
+        .player-setting-card .p-label { color: var(--text-green); font-weight: bold; font-size: 14px; }
+        .player-setting-card .p-emoji { font-size: 40px; line-height: 1; cursor: pointer; transition: transform 0.2s; }
         .player-setting-card .p-emoji:active { transform: scale(0.9); }
         .player-setting-card input {
             background: #f0f0f0; border: none; padding: 10px; border-radius: 8px;
@@ -196,7 +204,6 @@
         }
         .player-setting-card input:focus { outline: 1px solid var(--text-green); background: white;}
 
-        /* 分數設定行 */
         .setting-section-title { color: #666; margin: 15px 0 10px 5px; font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 5px;}
         .score-setting-row {
             background: white; border-radius: 12px; padding: 15px;
@@ -341,27 +348,22 @@
     <div id="page-settings" class="main-content">
         <div class="page-content">
             
-            <!-- 玩家設定四格 -->
             <div class="player-settings-grid">
-                <!-- 0: 東 -->
                 <div class="player-setting-card">
                     <div class="p-label">#1 玩家 (東)</div>
                     <div class="p-emoji" id="set-emoji-btn-0" onclick="openEmojiPicker(0)">🐯</div>
                     <input type="text" id="set-name-0" value="Tiffany" onchange="updatePlayerNames()">
                 </div>
-                <!-- 1: 南 -->
                 <div class="player-setting-card">
                     <div class="p-label">#2 玩家 (南)</div>
                     <div class="p-emoji" id="set-emoji-btn-1" onclick="openEmojiPicker(1)">🐱</div>
                     <input type="text" id="set-name-1" value="Ken" onchange="updatePlayerNames()">
                 </div>
-                <!-- 2: 西 -->
                 <div class="player-setting-card">
                     <div class="p-label">#3 玩家 (西)</div>
                     <div class="p-emoji" id="set-emoji-btn-2" onclick="openEmojiPicker(2)">🐼</div>
                     <input type="text" id="set-name-2" value="Zoe" onchange="updatePlayerNames()">
                 </div>
-                <!-- 3: 北 -->
                 <div class="player-setting-card">
                     <div class="p-label">#4 玩家 (北)</div>
                     <div class="p-emoji" id="set-emoji-btn-3" onclick="openEmojiPicker(3)">🐻</div>
@@ -369,7 +371,6 @@
                 </div>
             </div>
 
-            <!-- 分數設定列表 (+ / - 按鈕) -->
             <div class="setting-section-title"><i class="fa-solid fa-gear"></i> 金額/分數設定</div>
             
             <div class="score-setting-row">
@@ -430,9 +431,7 @@
                 <div class="modal-title">選擇動物</div>
                 <button class="close-btn" onclick="closeEmojiPicker()">×</button>
             </div>
-            <div class="emoji-grid" id="emojiGrid">
-                <!-- Javascript 動態生成動物 -->
-            </div>
+            <div class="emoji-grid" id="emojiGrid"></div>
         </div>
     </div>
 
@@ -473,7 +472,6 @@
     <div class="toast" id="toastMsg">已自動儲存</div>
 
 <script>
-    // 遊戲狀態與預設值
     let scores = [0, 0, 0, 0]; 
     let lianCount = [0, 0, 0, 0];
     let currentBanker = 0;
@@ -482,16 +480,14 @@
     let currentNames = ['Tiffany', 'Ken', 'Zoe', 'Kevin'];
     let currentEmojis = ['🐯', '🐱', '🐼', '🐻'];
     
-    // 設定值變數
     let sBase = 5;
     let sTai = 5;
     let sMaxTai = 100;
 
-    // 動物 Emoji 列表
     const animalEmojis = [
         '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🐒',
         '🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦟',
-        '🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🦈','🐊','🐅','豹',
+        '🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🦈','🐊','🐅','🐆',
         '🦓','🦍','🦧','🐘','🦛','🦏','🐪','🦒','🦘','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐈','🦚','🦜','🦢','🦩','🕊','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿','🦔'
     ];
     
@@ -500,9 +496,8 @@
     let pendingWinner = -1;
     let pendingType = ''; 
     let selectedLoser = -1;
-    let editingEmojiIdx = -1; // 記錄正在選Emoji的玩家
+    let editingEmojiIdx = -1;
 
-    // --- 初始化 UI ---
     function initEmojiPicker() {
         const grid = document.getElementById('emojiGrid');
         grid.innerHTML = animalEmojis.map(e => `<div class="emoji-item" onclick="selectEmoji('${e}')">${e}</div>`).join('');
@@ -530,13 +525,11 @@
     function updatePlayerNames() {
         for(let i=0; i<4; i++) {
             currentNames[i] = document.getElementById(`set-name-${i}`).value || `玩家 ${i+1}`;
-            // 同步到主畫面
             document.getElementById(`display-name-${i}`).innerText = `${currentEmojis[i]} ${winds[i]} - ${currentNames[i]}`;
         }
         saveDataAndNotify();
     }
 
-    // --- 設定值加減控制 ---
     function adjSetting(type, step) {
         if (type === 'base') {
             sBase = Math.max(0, sBase + step);
@@ -551,7 +544,6 @@
         saveDataAndNotify();
     }
 
-    // --- Local Storage ---
     function saveDataAndNotify() {
         saveData();
         showToast("已儲存");
@@ -587,7 +579,6 @@
             }
         }
         
-        // 更新設定頁 UI
         document.getElementById('dispBase').innerText = sBase;
         document.getElementById('dispTai').innerText = sTai;
         document.getElementById('dispMaxTai').innerText = sMaxTai;
@@ -606,7 +597,6 @@
         setTimeout(() => toast.style.opacity = '0', 2000);
     }
 
-    // --- 切換分頁 ---
     function switchPage(pageId, navElement) {
         document.querySelectorAll('.main-content').forEach(el => el.classList.remove('active'));
         document.getElementById(`page-${pageId}`).classList.add('active');
@@ -614,7 +604,6 @@
         navElement.classList.add('active');
     }
 
-    // --- 換莊/連莊 ---
     function toggleBanker(index) {
         if (currentBanker === index) {
             lianCount[index]++;
@@ -631,7 +620,6 @@
         saveData();
     }
 
-    // --- 結算 Modal 邏輯 ---
     function openScoreModal(winnerIdx, type) {
         pendingWinner = winnerIdx;
         pendingType = type;

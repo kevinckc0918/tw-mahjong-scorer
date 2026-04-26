@@ -57,34 +57,48 @@
 
         /* ================= 主內容區 ================= */
         .main-content {
-            flex: 1; position: relative; padding: 5px 10px;
+            flex: 1; position: relative; padding: 8px;
             overflow-y: auto; display: none; 
         }
-        .main-content.active { display: block; }
+        .main-content.active { display: flex; flex-direction: column; }
 
-        /* ================= 計分主頁面 ================= */
+        /* ================= 計分主頁面 (用盡螢幕十字型) ================= */
         .cross-layout {
-            display: grid; grid-template-columns: 1fr 1.1fr 1fr; grid-template-rows: auto auto auto;
-            gap: 6px; height: 100%; max-width: 500px; margin: 0 auto; align-items: center;
+            display: grid; 
+            grid-template-columns: 1fr 1.3fr 1fr; /* 中間行稍闊 */
+            grid-template-rows: 1fr 1fr 1fr;      /* 三行等高，拉滿螢幕 */
+            gap: 8px; width: 100%; flex: 1; 
+            max-width: 600px; margin: 0 auto; min-height: 450px;
         }
         .player-card {
             background: var(--card-bg); border-radius: 12px; border-top: 5px solid var(--header-bg);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.08); padding: 24px 8px 12px 8px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08); 
+            padding: 15px 5px 8px 5px; 
             text-align: center; position: relative;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
         }
-        .card-header-area { cursor: pointer; padding-bottom: 5px; }
-        .card-top { grid-column: 2; grid-row: 1; margin-bottom: 2px; }
+        .card-header-area { 
+            cursor: pointer; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%;
+        }
+        .card-top { grid-column: 2; grid-row: 1; }
         .card-left { grid-column: 1; grid-row: 2; }
         .card-right { grid-column: 3; grid-row: 2; }
-        .card-bottom { grid-column: 2; grid-row: 3; margin-top: 2px; }
+        .card-bottom { grid-column: 2; grid-row: 3; }
 
-        .player-title { color: #666; font-weight: bold; font-size: 14px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .score-text { font-size: 38px; font-weight: 800; color: var(--text-green); margin: 0 0 10px 0; line-height: 1.1; }
+        .player-title { 
+            color: #666; font-weight: bold; font-size: clamp(13px, 3.5vw, 16px); margin-bottom: 5px; 
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+        }
+        .score-text { 
+            font-size: clamp(32px, 8vh, 60px); /* 分數隨高度自動放大 */
+            font-weight: 800; color: var(--text-green); margin: 0; line-height: 1; 
+        }
         .score-text.negative { color: var(--danger); }
 
-        .card-actions { display: flex; gap: 6px; margin-bottom: 2px; }
+        .card-actions { display: flex; gap: 5px; width: 100%; }
         .btn-action {
-            flex: 1; padding: 10px 4px; border-radius: 8px; font-weight: bold; font-size: 15px; border: 1px solid transparent; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: #333;
+            flex: 1; padding: 12px 2px; border-radius: 8px; font-weight: bold; font-size: clamp(14px, 4vw, 18px); 
+            border: 1px solid transparent; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: #333;
         }
         .btn-action:active { transform: scale(0.95); }
         .btn-win { background-color: var(--btn-yellow); }
@@ -98,19 +112,17 @@
         .is-banker { border-top-color: var(--banker-color); }
         .is-banker .banker-badge { display: block; }
 
-        /* ================= 底部導航 (加高、加空間) ================= */
+        /* ================= 底部導航 ================= */
         .bottom-nav {
             background-color: white; display: flex; justify-content: space-around;
-            padding: 12px 0; /* 加大基礎 padding */
-            padding-bottom: calc(env(safe-area-inset-bottom, 15px) + 12px); /* 兼容 iPhone 底部線 */
-            border-top: 1px solid #ddd;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            padding: 12px 0; padding-bottom: calc(env(safe-area-inset-bottom, 15px) + 12px);
+            border-top: 1px solid #ddd; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
         }
         .nav-item {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             color: #888; font-size: 12px; cursor: pointer; width: 20%; padding: 5px 0;
         }
-        .nav-item i { font-size: 22px; margin-bottom: 5px; } /* 加大圖示 */
+        .nav-item i { font-size: 22px; margin-bottom: 5px; } 
         .nav-item.active { color: var(--text-green); font-weight: bold; }
 
         /* ================= Modal 通用 ================= */
@@ -125,7 +137,7 @@
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .modal-title { font-size: 18px; font-weight: bold; color: var(--text-dark); }
         .close-btn { background: #f0f0f0; border: none; width: 30px; height: 30px; border-radius: 15px; font-weight: bold; cursor: pointer; color: #555; }
-        .submit-btn { width: 100%; background: var(--header-bg); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .submit-btn { width: 100%; background: var(--header-bg); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;}
 
         /* ================= 結算 Modal 表單 ================= */
         .form-group { margin-bottom: 15px; }
@@ -143,49 +155,33 @@
         .formula-display .score-calc { color: #d35400; font-weight: bold; margin-top: 5px; border-top: 1px solid #ddd; padding-top: 5px;}
 
         /* ================= 設定頁面 & 危險區域 ================= */
-        .page-content { padding: 15px; max-width: 500px; margin: 0 auto; padding-bottom: 30px;}
+        .page-content { padding: 15px; max-width: 500px; margin: 0 auto; width: 100%; padding-bottom: 30px;}
         .player-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 25px; }
-        .player-setting-card {
-            background: white; border-radius: 12px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #eee;
-        }
+        .player-setting-card { background: white; border-radius: 12px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #eee; }
         .player-setting-card .p-label { color: var(--text-green); font-weight: bold; font-size: 14px; }
         .player-setting-card .p-emoji { font-size: 40px; line-height: 1; cursor: pointer; transition: transform 0.2s; }
         .player-setting-card .p-emoji:active { transform: scale(0.9); }
-        .player-setting-card input {
-            background: #f0f0f0; border: none; padding: 10px; border-radius: 8px; text-align: center; font-size: 15px; width: 90%; font-weight: bold; color: #333;
-        }
+        .player-setting-card input { background: #f0f0f0; border: none; padding: 10px; border-radius: 8px; text-align: center; font-size: 15px; width: 90%; font-weight: bold; color: #333; }
         .player-setting-card input:focus { outline: 1px solid var(--text-green); background: white;}
 
         .setting-section-title { color: #666; margin: 15px 0 10px 5px; font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 5px;}
-        .score-setting-row {
-            background: white; border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-        }
+        .score-setting-row { background: white; border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
         .score-setting-row .s-label { font-size: 15px; color: #444; }
         .score-setting-controls { display: flex; align-items: center; gap: 15px; }
         .score-setting-controls .s-value { font-size: 20px; font-weight: bold; color: var(--text-dark); width: 40px; text-align: center; }
-        .circle-btn {
-            background: var(--plus-minus-btn); color: white; border: none; width: 32px; height: 32px; border-radius: 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: center; align-items: center; cursor: pointer;
-        }
+        .circle-btn { background: var(--plus-minus-btn); color: white; border: none; width: 32px; height: 32px; border-radius: 16px; font-size: 18px; font-weight: bold; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .circle-btn:active { background: #245223; }
 
         /* 危險區域 */
-        .danger-zone {
-            background-color: var(--danger-bg); border: 1px solid #f5c6cb; border-radius: 12px; padding: 15px; margin-top: 30px;
-        }
+        .danger-zone { background-color: var(--danger-bg); border: 1px solid #f5c6cb; border-radius: 12px; padding: 15px; margin-top: 30px; }
         .danger-title { color: var(--danger); font-weight: bold; font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 5px;}
-        .danger-btn {
-            width: 100%; background: white; color: var(--danger); border: 1px solid var(--danger); padding: 12px; border-radius: 8px; font-size: 15px; font-weight: bold; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 5px;
-        }
+        .danger-btn { width: 100%; background: white; color: var(--danger); border: 1px solid var(--danger); padding: 12px; border-radius: 8px; font-size: 15px; font-weight: bold; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 5px; }
         .danger-btn:active { background: #ffeaea; }
         .danger-btn-primary { background: #ffeaea; border-width: 2px; }
 
         /* ================= Emoji Picker Modal ================= */
-        .emoji-picker-modal {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 200;
-        }
-        .emoji-picker-content {
-            background: white; width: 90%; max-width: 400px; border-radius: 16px; padding: 20px; max-height: 80vh; display: flex; flex-direction: column;
-        }
+        .emoji-picker-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 200; }
+        .emoji-picker-content { background: white; width: 90%; max-width: 400px; border-radius: 16px; padding: 20px; max-height: 80vh; display: flex; flex-direction: column; }
         .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); gap: 10px; overflow-y: auto; padding: 10px 0; }
         .emoji-item { font-size: 32px; text-align: center; cursor: pointer; padding: 5px; border-radius: 8px; transition: background 0.2s; }
         .emoji-item:hover, .emoji-item:active { background: #f0f0f0; }
@@ -195,25 +191,20 @@
         .history-item { padding: 12px 0; border-bottom: 1px solid #eee; display: flex; flex-direction: column; gap: 4px; }
         .history-time { color: #999; font-size: 12px; }
         
-        .leaderboard-card {
-            background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); padding: 15px; margin-bottom: 15px;
-        }
+        .leaderboard-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); padding: 15px; margin-bottom: 15px; }
         .lb-header { color: #888; font-size: 13px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 5px;}
         .lb-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; font-size: 14px; font-weight: bold;}
         .lb-scores span.pos { color: var(--text-green); }
         .lb-scores span.neg { color: var(--danger); }
-        .lb-honor-box {
-            background: #fafafa; border: 1px dashed #ccc; border-radius: 8px; padding: 10px; font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 15px;
-        }
+        .lb-honor-box { background: #fafafa; border: 1px dashed #ccc; border-radius: 8px; padding: 10px; font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 15px; }
         .lb-honor-title { font-weight: bold; color: #8d6e3f; margin-bottom: 5px; }
-        .btn-whatsapp {
-            background-color: var(--whatsapp-bg); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;
-        }
+        .btn-whatsapp { background-color: var(--whatsapp-bg); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
         .btn-whatsapp:active { background-color: #4cae4f; }
 
-        /* 打骰 */
-        .dice-display { display: flex; justify-content: center; gap: 20px; font-size: 60px; margin: 30px 0; color: var(--header-bg); }
+        /* ================= 打骰 & 執位 ================= */
+        .dice-display { display: flex; justify-content: center; gap: 20px; font-size: 60px; margin: 20px 0; color: var(--header-bg); }
         .dice-sum { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        .seat-box { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 15px 5px; font-size: 15px; font-weight: bold; color: #333; display: flex; align-items: center; justify-content: center; gap: 8px;}
         
         .toast {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none;
@@ -277,31 +268,52 @@
         </div>
     </div>
 
-    <!-- P2: 打骰頁面 -->
-    <div id="page-dice" class="main-content">
-        <div class="page-content" style="text-align: center; margin-top: 50px;">
-            <h2 style="color: var(--text-green);">打骰子 (三粒)</h2>
-            <div class="dice-display" id="diceDisplay">
-                <i class="fa-solid fa-dice-one"></i>
-                <i class="fa-solid fa-dice-two"></i>
-                <i class="fa-solid fa-dice-three"></i>
+    <!-- P2: 打骰 / 執位頁面 -->
+    <div id="page-dice" class="main-content" style="flex-direction: column; gap: 15px;">
+        <div class="page-content" style="padding: 0; width: 100%; display: flex; flex-direction: column; gap: 15px; height: 100%;">
+            
+            <!-- 打骰區 -->
+            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center;">
+                <h3 style="color: var(--text-green);"><i class="fa-solid fa-dice"></i> 打骰子</h3>
+                <div class="dice-display" id="diceDisplay">
+                    <i class="fa-solid fa-dice-one"></i>
+                    <i class="fa-solid fa-dice-two"></i>
+                    <i class="fa-solid fa-dice-three"></i>
+                </div>
+                <div class="dice-sum" id="diceSumStr">總和: -</div>
+                <button class="submit-btn" style="max-width: 250px; margin: 0 auto; padding: 12px;" onclick="rollDice()"><i class="fa-solid fa-rotate-right"></i> 擲骰子</button>
             </div>
-            <div class="dice-sum" id="diceSumStr">總和: -</div>
-            <button class="submit-btn" style="max-width: 200px;" onclick="rollDice()">擲骰子</button>
+
+            <!-- 執位區 -->
+            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; flex: 1;">
+                <h3 style="color: #e67e22; margin-bottom: 15px;"><i class="fa-solid fa-users"></i> 執位抽風</h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;" id="seatResults">
+                    <div class="seat-box"><span style="color:#888;">東</span> -</div>
+                    <div class="seat-box"><span style="color:#888;">南</span> -</div>
+                    <div class="seat-box"><span style="color:#888;">西</span> -</div>
+                    <div class="seat-box"><span style="color:#888;">北</span> -</div>
+                </div>
+                
+                <button class="submit-btn" style="background: #e67e22; max-width: 250px; margin: 0 auto 10px auto; padding: 12px;" onclick="drawSeats()"><i class="fa-solid fa-shuffle"></i> 隨機抽東南西北</button>
+                
+                <button id="btnApplySeats" class="submit-btn" style="background: var(--danger); max-width: 250px; margin: 0 auto; padding: 12px; display: none;" onclick="applySeats()"><i class="fa-solid fa-check"></i> 套用並開新局</button>
+            </div>
+
         </div>
     </div>
 
     <!-- P3: 紀錄頁面 -->
     <div id="page-history" class="main-content">
         <div class="page-content">
-            <h3 style="color: var(--text-green); border-bottom: 2px solid var(--text-green); padding-bottom: 10px; margin-bottom: 10px;"><i class="fa-solid fa-scroll"></i> 遊戲流水帳</h3>
+            <h3 style="color: var(--text-green); border-bottom: 2px solid var(--text-green); padding-bottom: 10px; margin-bottom: 10px;"><i class="fa-solid fa-list-ul"></i> 遊戲流水帳</h3>
             <div class="history-list" id="historyList">
                 <div style="text-align: center; color: #888; padding: 20px;">暫無紀錄</div>
             </div>
         </div>
     </div>
 
-    <!-- P4: 戰績頁面 (Leaderboard) -->
+    <!-- P4: 戰績頁面 -->
     <div id="page-leaderboard" class="main-content">
         <div class="page-content">
             <h3 style="color: #8d6e3f; border-bottom: 2px solid #8d6e3f; padding-bottom: 10px; margin-bottom: 15px;"><i class="fa-solid fa-trophy"></i> 歷屆戰績及榮譽榜</h3>
@@ -314,7 +326,6 @@
     <!-- P5: 設定頁面 -->
     <div id="page-settings" class="main-content">
         <div class="page-content">
-            
             <div class="player-settings-grid">
                 <div class="player-setting-card">
                     <div class="p-label">#1 玩家 (東)</div>
@@ -372,7 +383,7 @@
         </div>
     </div>
 
-    <!-- 底部導航 (5個項目) -->
+    <!-- 底部導航 -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="switchPage('score', this)">
             <i class="fa-solid fa-chart-simple"></i>
@@ -380,7 +391,7 @@
         </div>
         <div class="nav-item" onclick="switchPage('dice', this)">
             <i class="fa-solid fa-dice"></i>
-            <span>打骰</span>
+            <span>打骰/執位</span>
         </div>
         <div class="nav-item" onclick="switchPage('history', this)">
             <i class="fa-solid fa-list-ul"></i>
@@ -444,27 +455,25 @@
     <div class="toast" id="toastMsg">已自動儲存</div>
 
 <script>
-    // 遊戲狀態與預設值
+    // 遊戲狀態
     let scores = [0, 0, 0, 0]; 
     let lianCount = [0, 0, 0, 0];
     let currentBanker = 0;
     
-    // 戰績統計狀態 (win:食糊, zimo:自摸, discard:出銃, maxLian:最大連莊數)
     let playerStats = [
         {win:0, zimo:0, discard:0, maxLian:0},
         {win:0, zimo:0, discard:0, maxLian:0},
         {win:0, zimo:0, discard:0, maxLian:0},
         {win:0, zimo:0, discard:0, maxLian:0}
     ];
-    let pastGames = []; // 儲存歷屆戰績
+    let pastGames = []; 
     
     const winds = ['東', '南', '西', '北'];
     let currentNames = ['Tiffany', 'Ken', 'Zoe', 'Kevin'];
     let currentEmojis = ['🐯', '🐱', '🐼', '🐻'];
     
-    let sBase = 5;
-    let sTai = 5;
-    let sMaxTai = 100;
+    let sBase = 5; let sTai = 5; let sMaxTai = 100;
+    let drawnPlayers = []; // 暫存執位結果
 
     const animalEmojis = [
         '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🐒',
@@ -474,10 +483,7 @@
     ];
     const diceIcons = ['fa-dice-one', 'fa-dice-two', 'fa-dice-three', 'fa-dice-four', 'fa-dice-five', 'fa-dice-six'];
 
-    let pendingWinner = -1;
-    let pendingType = ''; 
-    let selectedLoser = -1;
-    let editingEmojiIdx = -1;
+    let pendingWinner = -1; let pendingType = ''; let selectedLoser = -1; let editingEmojiIdx = -1;
 
     function initEmojiPicker() {
         const grid = document.getElementById('emojiGrid');
@@ -485,8 +491,7 @@
     }
 
     function openEmojiPicker(idx) {
-        editingEmojiIdx = idx;
-        document.getElementById('emojiModal').style.display = 'flex';
+        editingEmojiIdx = idx; document.getElementById('emojiModal').style.display = 'flex';
     }
     
     function closeEmojiPicker(e) {
@@ -512,30 +517,17 @@
     }
 
     function adjSetting(type, step) {
-        if (type === 'base') {
-            sBase = Math.max(0, sBase + step);
-            document.getElementById('dispBase').innerText = sBase;
-        } else if (type === 'tai') {
-            sTai = Math.max(0, sTai + step);
-            document.getElementById('dispTai').innerText = sTai;
-        } else if (type === 'maxTai') {
-            sMaxTai = Math.max(10, sMaxTai + step);
-            document.getElementById('dispMaxTai').innerText = sMaxTai;
-        }
+        if (type === 'base') { sBase = Math.max(0, sBase + step); document.getElementById('dispBase').innerText = sBase; } 
+        else if (type === 'tai') { sTai = Math.max(0, sTai + step); document.getElementById('dispTai').innerText = sTai; } 
+        else if (type === 'maxTai') { sMaxTai = Math.max(10, sMaxTai + step); document.getElementById('dispMaxTai').innerText = sMaxTai; }
         saveDataAndNotify();
     }
 
-    function saveDataAndNotify() {
-        saveData();
-        showToast("已儲存");
-    }
+    function saveDataAndNotify() { saveData(); showToast("已儲存"); }
 
     function saveData() {
         const data = {
-            scores, lianCount, currentBanker, currentNames, currentEmojis,
-            playerStats, pastGames,
-            sBase, sTai, sMaxTai,
-            history: document.getElementById('historyList').innerHTML
+            scores, lianCount, currentBanker, currentNames, currentEmojis, playerStats, pastGames, sBase, sTai, sMaxTai, history: document.getElementById('historyList').innerHTML
         };
         localStorage.setItem('mahjongAppData', JSON.stringify(data));
     }
@@ -545,29 +537,17 @@
         if (saved) {
             try {
                 const data = JSON.parse(saved);
-                scores = data.scores || [0, 0, 0, 0];
-                lianCount = data.lianCount || [0, 0, 0, 0];
+                scores = data.scores || [0, 0, 0, 0]; lianCount = data.lianCount || [0, 0, 0, 0];
                 currentBanker = data.currentBanker !== undefined ? data.currentBanker : 0;
                 currentNames = data.currentNames || ['Tiffany', 'Ken', 'Zoe', 'Kevin'];
                 currentEmojis = data.currentEmojis || ['🐯', '🐱', '🐼', '🐻'];
-                
                 playerStats = data.playerStats || [{win:0,zimo:0,discard:0,maxLian:0},{win:0,zimo:0,discard:0,maxLian:0},{win:0,zimo:0,discard:0,maxLian:0},{win:0,zimo:0,discard:0,maxLian:0}];
                 pastGames = data.pastGames || [];
-
-                sBase = data.sBase !== undefined ? data.sBase : 5;
-                sTai = data.sTai !== undefined ? data.sTai : 5;
-                sMaxTai = data.sMaxTai !== undefined ? data.sMaxTai : 100;
-                
+                sBase = data.sBase !== undefined ? data.sBase : 5; sTai = data.sTai !== undefined ? data.sTai : 5; sMaxTai = data.sMaxTai !== undefined ? data.sMaxTai : 100;
                 if (data.history) document.getElementById('historyList').innerHTML = data.history;
-            } catch (e) {
-                console.error("讀取儲存資料失敗", e);
-            }
+            } catch (e) { console.error(e); }
         }
-        
-        document.getElementById('dispBase').innerText = sBase;
-        document.getElementById('dispTai').innerText = sTai;
-        document.getElementById('dispMaxTai').innerText = sMaxTai;
-        
+        document.getElementById('dispBase').innerText = sBase; document.getElementById('dispTai').innerText = sTai; document.getElementById('dispMaxTai').innerText = sMaxTai;
         for(let i=0; i<4; i++) {
             document.getElementById(`set-name-${i}`).value = currentNames[i];
             document.getElementById(`set-emoji-btn-${i}`).innerText = currentEmojis[i];
@@ -577,9 +557,7 @@
     }
 
     function showToast(msg) {
-        const toast = document.getElementById('toastMsg');
-        toast.innerText = msg;
-        toast.style.opacity = '1';
+        const toast = document.getElementById('toastMsg'); toast.innerText = msg; toast.style.opacity = '1';
         setTimeout(() => toast.style.opacity = '0', 2000);
     }
 
@@ -592,122 +570,65 @@
 
     function toggleBanker(index) {
         if (currentBanker === index) {
-            lianCount[index]++;
-            updateMaxLian(index);
+            lianCount[index]++; updateMaxLian(index);
             addHistory(`🔼 <b>${currentEmojis[index]} ${currentNames[index]}</b> 手動加連莊 (目前連 ${lianCount[index]})`);
         } else {
             if(confirm(`確定要換【${currentNames[index]}】做莊嗎？（原莊家連莊數將歸零）`)) {
-                lianCount[currentBanker] = 0;
-                currentBanker = index;
-                lianCount[index] = 0;
+                lianCount[currentBanker] = 0; currentBanker = index; lianCount[index] = 0;
                 addHistory(`👑 <b>${currentEmojis[index]} ${currentNames[index]}</b> 成為新莊家`);
             } else { return; }
         }
-        updateUI();
-        saveData();
+        updateUI(); saveData();
     }
 
-    function updateMaxLian(index) {
-        if (lianCount[index] > playerStats[index].maxLian) {
-            playerStats[index].maxLian = lianCount[index];
-        }
-    }
+    function updateMaxLian(index) { if (lianCount[index] > playerStats[index].maxLian) playerStats[index].maxLian = lianCount[index]; }
 
     function openScoreModal(winnerIdx, type) {
-        pendingWinner = winnerIdx;
-        pendingType = type;
-        selectedLoser = -1;
-        document.getElementById('inputTai').value = 0;
-
+        pendingWinner = winnerIdx; pendingType = type; selectedLoser = -1; document.getElementById('inputTai').value = 0;
         document.getElementById('modalWinnerName').innerText = `${currentEmojis[winnerIdx]} ${currentNames[winnerIdx]}`;
         
         if (type === 'zimo') {
-            document.getElementById('modalTitle').innerText = '自摸結算';
-            document.getElementById('modalActionText').innerText = '自摸！(三家賠)';
-            document.getElementById('modalActionText').style.color = '#e67e22';
-            document.getElementById('loserSection').style.display = 'none';
+            document.getElementById('modalTitle').innerText = '自摸結算'; document.getElementById('modalActionText').innerText = '自摸！(三家賠)'; document.getElementById('modalActionText').style.color = '#e67e22'; document.getElementById('loserSection').style.display = 'none';
         } else {
-            document.getElementById('modalTitle').innerText = '食糊結算';
-            document.getElementById('modalActionText').innerText = '食糊！';
-            document.getElementById('modalActionText').style.color = 'var(--text-green)';
-            document.getElementById('loserSection').style.display = 'block';
-            
-            const loserDiv = document.getElementById('loserSelectDiv');
-            loserDiv.innerHTML = '';
+            document.getElementById('modalTitle').innerText = '食糊結算'; document.getElementById('modalActionText').innerText = '食糊！'; document.getElementById('modalActionText').style.color = 'var(--text-green)'; document.getElementById('loserSection').style.display = 'block';
+            const loserDiv = document.getElementById('loserSelectDiv'); loserDiv.innerHTML = '';
             for(let i=0; i<4; i++) {
                 if (i !== winnerIdx) {
-                    const btn = document.createElement('button');
-                    btn.className = 'p-btn';
-                    btn.innerText = `${currentEmojis[i]} ${currentNames[i]}`;
+                    const btn = document.createElement('button'); btn.className = 'p-btn'; btn.innerText = `${currentEmojis[i]} ${currentNames[i]}`;
                     btn.onclick = function() {
-                        document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('selected'));
-                        this.classList.add('selected');
-                        selectedLoser = i;
-                        updateFormulaPreview(); 
+                        document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('selected')); this.classList.add('selected'); selectedLoser = i; updateFormulaPreview(); 
                     };
                     loserDiv.appendChild(btn);
                 }
             }
         }
-        
-        updateFormulaPreview(); 
-        document.getElementById('scoreModal').style.display = 'flex';
+        updateFormulaPreview(); document.getElementById('scoreModal').style.display = 'flex';
     }
 
-    function closeModal() {
-        document.getElementById('scoreModal').style.display = 'none';
-    }
+    function closeModal() { document.getElementById('scoreModal').style.display = 'none'; }
 
     function adjInputTai(val) {
-        let input = document.getElementById('inputTai');
-        let current = parseInt(input.value) || 0;
-        if(current + val >= 0) {
-            input.value = current + val;
-            updateFormulaPreview(); 
-        }
+        let input = document.getElementById('inputTai'); let current = parseInt(input.value) || 0;
+        if(current + val >= 0) { input.value = current + val; updateFormulaPreview(); }
     }
 
-    function getBankerTai(pIndex) {
-        return (pIndex === currentBanker) ? (lianCount[pIndex] * 2 + 1) : 0;
-    }
+    function getBankerTai(pIndex) { return (pIndex === currentBanker) ? (lianCount[pIndex] * 2 + 1) : 0; }
 
     function updateFormulaPreview() {
-        let baseTai = parseInt(document.getElementById('inputTai').value) || 0;
-        const formulaDiv = document.getElementById('formulaDisplay');
-
-        if (pendingType === 'win' && selectedLoser === -1) {
-            formulaDiv.innerHTML = '請先選擇上方出衝者...';
-            return;
-        }
-
-        let wBankerTai = getBankerTai(pendingWinner);
-        let wBankerStr = wBankerTai > 0 ? ` + 莊家 ${wBankerTai}台` : ``;
-        let html = '';
-
+        let baseTai = parseInt(document.getElementById('inputTai').value) || 0; const formulaDiv = document.getElementById('formulaDisplay');
+        if (pendingType === 'win' && selectedLoser === -1) { formulaDiv.innerHTML = '請先選擇上方出衝者...'; return; }
+        let wBankerTai = getBankerTai(pendingWinner); let wBankerStr = wBankerTai > 0 ? ` + 莊家 ${wBankerTai}台` : ``; let html = '';
         if (pendingType === 'win') {
-            let lBankerTai = getBankerTai(selectedLoser);
-            let lBankerStr = lBankerTai > 0 ? ` + 放槍莊 ${lBankerTai}台` : ``;
-            
-            let totalTai = baseTai + wBankerTai + lBankerTai;
-            let finalTai = Math.min(totalTai, sMaxTai);
-            let cappedStr = totalTai > sMaxTai ? ` (已封頂)` : ``;
-
+            let lBankerTai = getBankerTai(selectedLoser); let lBankerStr = lBankerTai > 0 ? ` + 放槍莊 ${lBankerTai}台` : ``;
+            let totalTai = baseTai + wBankerTai + lBankerTai; let finalTai = Math.min(totalTai, sMaxTai); let cappedStr = totalTai > sMaxTai ? ` (已封頂)` : ``;
             html += `<div>台數：牌型 ${baseTai}台${wBankerStr}${lBankerStr} = <span class="highlight">共 ${finalTai} 台</span>${cappedStr}</div>`;
-            
-            let amt = sBase + (finalTai * sTai);
-            html += `<div class="score-calc">計分：${sBase}底 + (${finalTai}台 × ${sTai}分) = 應付 ${amt} 分</div>`;
-            
+            let amt = sBase + (finalTai * sTai); html += `<div class="score-calc">計分：${sBase}底 + (${finalTai}台 × ${sTai}分) = 應付 ${amt} 分</div>`;
         } else if (pendingType === 'zimo') {
             html += `<div>台數：牌型 ${baseTai}台${wBankerStr} <br><span style="font-size:11px; color:#888;">(另加各家莊台)</span></div>`;
             html += `<div class="score-calc">每家應付：<br>`;
-            
             for (let i = 0; i < 4; i++) {
                 if (i === pendingWinner) continue;
-                let lBankerTai = getBankerTai(i);
-                let totalTai = baseTai + wBankerTai + lBankerTai;
-                let finalTai = Math.min(totalTai, sMaxTai);
-                let amt = sBase + (finalTai * sTai);
-                
+                let lBankerTai = getBankerTai(i); let totalTai = baseTai + wBankerTai + lBankerTai; let finalTai = Math.min(totalTai, sMaxTai); let amt = sBase + (finalTai * sTai);
                 let lBankerTxt = lBankerTai > 0 ? `(+莊${lBankerTai}台)` : ``;
                 html += `• ${currentEmojis[i]} ${currentNames[i]}: ${sBase}底 + ${finalTai}台${lBankerTxt} × ${sTai} = <b>${amt} 分</b><br>`;
             }
@@ -718,78 +639,36 @@
 
     function submitScore() {
         let baseTai = parseInt(document.getElementById('inputTai').value) || 0;
-        if (pendingType === 'win' && selectedLoser === -1) {
-            alert("請選擇出衝(放槍)的玩家！"); return;
-        }
-
+        if (pendingType === 'win' && selectedLoser === -1) { alert("請選擇出衝(放槍)的玩家！"); return; }
         let logMsg = "";
-
         if (pendingType === 'zimo') {
-            let wBankerTai = getBankerTai(pendingWinner);
-            let totalWin = 0;
-            
+            let wBankerTai = getBankerTai(pendingWinner); let totalWin = 0;
             for (let i = 0; i < 4; i++) {
                 if (i === pendingWinner) continue;
-                let lBankerTai = getBankerTai(i);
-                let finalTai = Math.min(baseTai + wBankerTai + lBankerTai, sMaxTai);
-                let amt = sBase + (finalTai * sTai);
-                
-                scores[i] -= amt;
-                totalWin += amt;
+                let lBankerTai = getBankerTai(i); let finalTai = Math.min(baseTai + wBankerTai + lBankerTai, sMaxTai); let amt = sBase + (finalTai * sTai);
+                scores[i] -= amt; totalWin += amt;
             }
-            scores[pendingWinner] += totalWin;
-            logMsg = `🌟 <b>${currentEmojis[pendingWinner]} ${currentNames[pendingWinner]}</b> 自摸 ${baseTai}台 (+${totalWin}分)`;
-            
-            lianCount[pendingWinner]++;
-            updateMaxLian(pendingWinner);
-            
-            playerStats[pendingWinner].win++;
-            playerStats[pendingWinner].zimo++;
-            
+            scores[pendingWinner] += totalWin; logMsg = `🌟 <b>${currentEmojis[pendingWinner]} ${currentNames[pendingWinner]}</b> 自摸 ${baseTai}台 (+${totalWin}分)`;
+            lianCount[pendingWinner]++; updateMaxLian(pendingWinner); playerStats[pendingWinner].win++; playerStats[pendingWinner].zimo++;
         } else {
-            let wBankerTai = getBankerTai(pendingWinner);
-            let lBankerTai = getBankerTai(selectedLoser);
-            let finalTai = Math.min(baseTai + wBankerTai + lBankerTai, sMaxTai);
-            let amt = sBase + (finalTai * sTai);
-            
-            scores[pendingWinner] += amt;
-            scores[selectedLoser] -= amt;
+            let wBankerTai = getBankerTai(pendingWinner); let lBankerTai = getBankerTai(selectedLoser);
+            let finalTai = Math.min(baseTai + wBankerTai + lBankerTai, sMaxTai); let amt = sBase + (finalTai * sTai);
+            scores[pendingWinner] += amt; scores[selectedLoser] -= amt;
             logMsg = `🔫 <b>${currentEmojis[pendingWinner]} ${currentNames[pendingWinner]}</b> 食 <b>${currentNames[selectedLoser]}</b> ${baseTai}台 (+${amt}分)`;
-            
-            playerStats[pendingWinner].win++;
-            playerStats[selectedLoser].discard++;
-
-            if (pendingWinner === currentBanker) {
-                lianCount[pendingWinner]++;
-                updateMaxLian(pendingWinner);
-            } else {
-                lianCount[currentBanker] = 0;
-                currentBanker = (currentBanker + 1) % 4;
-                lianCount[currentBanker] = 0;
-            }
+            playerStats[pendingWinner].win++; playerStats[selectedLoser].discard++;
+            if (pendingWinner === currentBanker) { lianCount[pendingWinner]++; updateMaxLian(pendingWinner); } 
+            else { lianCount[currentBanker] = 0; currentBanker = (currentBanker + 1) % 4; lianCount[currentBanker] = 0; }
         }
-
-        addHistory(logMsg);
-        updateUI();
-        saveData(); 
-        closeModal();
+        addHistory(logMsg); updateUI(); saveData(); closeModal();
     }
 
     function updateUI() {
         for (let i = 0; i < 4; i++) {
-            let sEl = document.getElementById(`score-${i}`);
-            sEl.innerText = scores[i] > 0 ? `+${scores[i]}` : scores[i];
+            let sEl = document.getElementById(`score-${i}`); sEl.innerText = scores[i] > 0 ? `+${scores[i]}` : scores[i];
             sEl.className = `score-text ${scores[i] < 0 ? 'negative' : ''}`;
-            
-            let card = document.getElementById(`card-${i}`);
-            let lianText = document.getElementById(`lian-${i}`);
-            
-            if (i === currentBanker) {
-                card.classList.add('is-banker');
-                lianText.innerText = `連:${lianCount[i]}`;
-            } else {
-                card.classList.remove('is-banker');
-            }
+            let card = document.getElementById(`card-${i}`); let lianText = document.getElementById(`lian-${i}`);
+            if (i === currentBanker) { card.classList.add('is-banker'); lianText.innerText = `連:${lianCount[i]}`; } 
+            else { card.classList.remove('is-banker'); }
         }
     }
 
@@ -797,106 +676,112 @@
         const list = document.getElementById('historyList');
         if (list.innerHTML.includes("暫無紀錄")) list.innerHTML = '';
         const time = new Date().toLocaleTimeString('zh-HK', {hour12: false, hour: '2-digit', minute:'2-digit'});
-        list.insertAdjacentHTML('afterbegin', `
-            <div class="history-item">
-                <span class="history-time"><i class="fa-regular fa-clock"></i> ${time}</span>
-                <span>${msg}</span>
-            </div>
-        `);
+        list.insertAdjacentHTML('afterbegin', `<div class="history-item"><span class="history-time"><i class="fa-regular fa-clock"></i> ${time}</span><span>${msg}</span></div>`);
     }
 
+    // ================= 打骰及執位 =================
     function rollDice() {
-        const display = document.getElementById('diceDisplay');
-        const sumText = document.getElementById('diceSumStr');
-        display.style.opacity = '0.5';
-        let counter = 0;
+        const display = document.getElementById('diceDisplay'); const sumText = document.getElementById('diceSumStr');
+        display.style.opacity = '0.5'; let counter = 0;
         let interval = setInterval(() => {
             let total = 0; let html = '';
-            for(let i=0; i<3; i++) {
-                let v = Math.floor(Math.random() * 6);
-                html += `<i class="fa-solid ${diceIcons[v]}"></i>`;
-                total += (v + 1);
-            }
+            for(let i=0; i<3; i++) { let v = Math.floor(Math.random() * 6); html += `<i class="fa-solid ${diceIcons[v]}"></i>`; total += (v + 1); }
             display.innerHTML = html; sumText.innerText = `總和: ${total}`;
-            counter++;
-            if(counter > 10) { clearInterval(interval); display.style.opacity = '1'; }
+            counter++; if(counter > 10) { clearInterval(interval); display.style.opacity = '1'; }
         }, 50);
     }
 
-    // --- 完場結算 & 戰績生成 ---
-    function confirmReset() {
-        if(scores.every(s => s === 0) && playerStats.every(s => s.win === 0)) {
-            alert("當前沒有任何分數或紀錄需要結算。"); return;
+    function drawSeats() {
+        let pool = [];
+        for(let i=0; i<4; i++) pool.push({name: currentNames[i], emoji: currentEmojis[i]});
+        // 隨機洗牌
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        drawnPlayers = pool;
+        
+        let html = '';
+        for(let i=0; i<4; i++) {
+            html += `<div class="seat-box"><span style="color:#888;">${winds[i]}</span> &nbsp; ${pool[i].emoji} ${pool[i].name}</div>`;
+        }
+        document.getElementById('seatResults').innerHTML = html;
+        document.getElementById('btnApplySeats').style.display = 'flex';
+    }
+
+    function applySeats() {
+        if(drawnPlayers.length !== 4) return;
+        if(!confirm("套用新座位將會清空目前所有分數，並重新開始新局！確定嗎？")) return;
+        
+        for(let i=0; i<4; i++) {
+            currentNames[i] = drawnPlayers[i].name;
+            currentEmojis[i] = drawnPlayers[i].emoji;
+            document.getElementById(`set-name-${i}`).value = currentNames[i];
+            document.getElementById(`set-emoji-btn-${i}`).innerText = currentEmojis[i];
+            document.getElementById(`display-name-${i}`).innerText = `${currentEmojis[i]} ${winds[i]} - ${currentNames[i]}`;
         }
         
+        scores = [0, 0, 0, 0]; lianCount = [0, 0, 0, 0]; currentBanker = 0;
+        document.getElementById('historyList').innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">暫無紀錄</div>';
+        
+        updateUI(); saveData();
+        document.getElementById('seatResults').innerHTML = `
+            <div class="seat-box"><span style="color:#888;">東</span> -</div>
+            <div class="seat-box"><span style="color:#888;">南</span> -</div>
+            <div class="seat-box"><span style="color:#888;">西</span> -</div>
+            <div class="seat-box"><span style="color:#888;">北</span> -</div>`;
+        document.getElementById('btnApplySeats').style.display = 'none';
+        
+        switchPage('score', document.querySelector('.nav-item:first-child')); 
+        showToast("已套用新座位並開新局");
+    }
+
+    // ================= 完場結算 & 戰績生成 =================
+    function confirmReset() {
+        if(scores.every(s => s === 0) && playerStats.every(s => s.win === 0)) { alert("當前沒有任何分數或紀錄需要結算。"); return; }
+        
         if(confirm("確定要完場結算嗎？分數將會儲存到「戰績」，並清空當前牌局。")) {
-            // 生成榮譽榜
             const getKings = (statKey, suffix) => {
                 let maxVal = 0;
                 for(let i=0; i<4; i++) if(playerStats[i][statKey] > maxVal) maxVal = playerStats[i][statKey];
                 if (maxVal === 0) return "無";
                 let kings = [];
-                for(let i=0; i<4; i++) {
-                    if(playerStats[i][statKey] === maxVal) kings.push(`${currentEmojis[i]}玩家 ${i+1}`);
-                }
+                for(let i=0; i<4; i++) { if(playerStats[i][statKey] === maxVal) kings.push(`${currentEmojis[i]}玩家 ${i+1}`); }
                 return `${kings.join(', ')} (${maxVal}${suffix})`;
             };
 
             const record = {
                 date: new Date().toLocaleString('zh-HK', {year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}),
-                players: currentNames.slice(),
-                emojis: currentEmojis.slice(),
-                finalScores: scores.slice(),
-                honors: {
-                    win: getKings('win', '次'),
-                    zimo: getKings('zimo', '次'),
-                    discard: getKings('discard', '次'),
-                    lian: getKings('maxLian', '次連莊')
-                }
+                players: currentNames.slice(), emojis: currentEmojis.slice(), finalScores: scores.slice(),
+                honors: { win: getKings('win', '次'), zimo: getKings('zimo', '次'), discard: getKings('discard', '次'), lian: getKings('maxLian', '次連莊') }
             };
             
-            pastGames.unshift(record); // 加入最新戰績
+            pastGames.unshift(record); 
 
-            // 清空當前牌局
-            scores = [0, 0, 0, 0];
-            lianCount = [0, 0, 0, 0];
-            currentBanker = 0;
+            scores = [0, 0, 0, 0]; lianCount = [0, 0, 0, 0]; currentBanker = 0;
             playerStats = [{win:0,zimo:0,discard:0,maxLian:0},{win:0,zimo:0,discard:0,maxLian:0},{win:0,zimo:0,discard:0,maxLian:0},{win:0,zimo:0,discard:0,maxLian:0}];
             document.getElementById('historyList').innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">暫無紀錄</div>';
             
-            updateUI();
-            saveData(); 
-            renderLeaderboards();
-            
-            // 跳去戰績頁
+            updateUI(); saveData(); renderLeaderboards();
             switchPage('leaderboard', document.querySelectorAll('.nav-item')[3]); 
             showToast("已成功結算並儲存戰績");
         }
     }
 
-    // --- 渲染戰績 ---
     function renderLeaderboards() {
         const list = document.getElementById('leaderboardList');
-        if (pastGames.length === 0) {
-            list.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">暫無完場戰績，請點擊右上角「完場結算」儲存戰績。</div>';
-            return;
-        }
+        if (pastGames.length === 0) { list.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">暫無完場戰績，請點擊右上角「完場結算」儲存戰績。</div>'; return; }
 
         let html = '';
         pastGames.forEach((game, idx) => {
             let scoreHtml = '';
             for(let i=0; i<4; i++) {
-                let s = game.finalScores[i];
-                let css = s > 0 ? 'pos' : (s < 0 ? 'neg' : '');
-                let sign = s > 0 ? '+' : '';
+                let s = game.finalScores[i]; let css = s > 0 ? 'pos' : (s < 0 ? 'neg' : ''); let sign = s > 0 ? '+' : '';
                 scoreHtml += `<div>${game.emojis[i]} 玩家 ${i+1}: <span class="${css}">${sign}${s}</span></div>`;
             }
-
             html += `
             <div class="leaderboard-card">
-                <div class="lb-header">
-                    <i class="fa-regular fa-calendar-days"></i> ${game.date}
-                </div>
+                <div class="lb-header"><i class="fa-regular fa-calendar-days"></i> ${game.date}</div>
                 <div class="lb-scores">${scoreHtml}</div>
                 <div class="lb-honor-box">
                     <div class="lb-honor-title">👑 榮譽榜</div>
@@ -906,46 +791,26 @@
                     <div>💪 連莊王: ${game.honors.lian}</div>
                 </div>
                 <button class="btn-whatsapp" onclick="shareWhatsApp(${idx})"><i class="fa-brands fa-whatsapp"></i> WhatsApp 分享戰績</button>
-            </div>
-            `;
+            </div>`;
         });
         list.innerHTML = html;
     }
 
-    // --- 清除所有戰績 ---
     function clearLeaderboard() {
         if(confirm("警告：此操作將會永久刪除所有歷史戰績，不可復原！確定嗎？")) {
-            pastGames = [];
-            saveData();
-            renderLeaderboards();
-            showToast("戰績已清除");
+            pastGames = []; saveData(); renderLeaderboards(); showToast("戰績已清除");
         }
     }
 
-    // --- WhatsApp 分享 ---
     function shareWhatsApp(idx) {
         const game = pastGames[idx];
         let text = `🏆 *台灣麻雀戰績* 🏆\n📅 ${game.date}\n------------------\n`;
-        for(let i=0; i<4; i++) {
-            let s = game.finalScores[i];
-            let sign = s > 0 ? '+' : '';
-            text += `${game.emojis[i]} ${game.players[i]}: ${sign}${s}\n`;
-        }
-        text += `------------------\n👑 *榮譽榜*\n`;
-        text += `🎖️ 食糊王: ${game.honors.win}\n`;
-        text += `🔥 自摸王: ${game.honors.zimo}\n`;
-        text += `💸 出銃王: ${game.honors.discard}\n`;
-        text += `💪 連莊王: ${game.honors.lian}`;
-        
-        const url = `whatsapp://send?text=${encodeURIComponent(text)}`;
-        window.location.href = url;
+        for(let i=0; i<4; i++) { let s = game.finalScores[i]; let sign = s > 0 ? '+' : ''; text += `${game.emojis[i]} ${game.players[i]}: ${sign}${s}\n`; }
+        text += `------------------\n👑 *榮譽榜*\n🎖️ 食糊王: ${game.honors.win}\n🔥 自摸王: ${game.honors.zimo}\n💸 出銃王: ${game.honors.discard}\n💪 連莊王: ${game.honors.lian}`;
+        window.location.href = `whatsapp://send?text=${encodeURIComponent(text)}`;
     }
 
-    window.onload = function() {
-        initEmojiPicker();
-        loadData(); 
-        updateUI();
-    };
+    window.onload = function() { initEmojiPicker(); loadData(); updateUI(); };
 
 </script>
 </body>

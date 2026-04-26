@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台灣麻雀計分器</title>
+    <!-- 使用 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f5f5f5;
+            --header-bg: #316a30; /* 對齊圖中深綠色 */
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+            --text-green: #316a30;
+            --btn-yellow: #fcd55a;
+            --btn-orange: #ffe0b2;
+            --danger: #dc3545;
+            --banker-color: #d32f2f;
+            --plus-minus-btn: #316a30;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 頂部 */
+        .header {
+            background-color: var(--header-bg);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .header h1 { font-size: 18px; font-weight: normal; margin: 0; }
+        .header-btn {
+            background-color: #e57373;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .header-btn:active { background-color: #d32f2f; }
+
+        /* 主內容區 */
+        .main-content {
+            flex: 1;
+            position: relative;
+            padding: 5px 10px;
+            overflow-y: auto;
+            display: none; 
+        }
+        .main-content.active { display: block; }
+
+        /* ================= 計分主頁面 ================= */
+        .cross-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 6px;
+            height: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            align-items: center;
+        }
+
+        .player-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border-top: 5px solid var(--header-bg);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            padding: 24px 8px 12px 8px; 
+            text-align: center;
+            position: relative;
+        }
+
+        .card-header-area { cursor: pointer; padding-bottom: 5px; }
+
+        .card-top { grid-column: 2; grid-row: 1; margin-bottom: 2px; }
+        .card-left { grid-column: 1; grid-row: 2; }
+        .card-right { grid-column: 3; grid-row: 2; }
+        .card-bottom { grid-column: 2; grid-row: 3; margin-top: 2px; }
+
+        .player-title {
+            color: #666; font-weight: bold; font-size: 14px; margin-bottom: 5px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .score-text {
+            font-size: 38px; font-weight: 800; color: var(--text-green);
+            margin: 0 0 10px 0; line-height: 1.1;
+        }
+        .score-text.negative { color: var(--danger); }
+
+        .card-actions { display: flex; gap: 6px; margin-bottom: 2px; }
+        .btn-action {
+            flex: 1; padding: 10px 4px; border-radius: 8px; font-weight: bold;
+            font-size: 15px; border: 1px solid transparent; cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: #333;
+        }
+        .btn-action:active { transform: scale(0.95); }
+        .btn-win { background-color: var(--btn-yellow); }
+        .btn-zimo { background-color: var(--btn-orange); color: #8d6e3f; }
+
+        .banker-badge {
+            position: absolute; top: 0; left: 0;
+            background: var(--banker-color); color: white;
+            font-size: 11px; padding: 3px 8px; border-radius: 0 0 8px 0;
+            font-weight: bold; display: none; box-shadow: 2px 2px 4px rgba(211,47,47,0.2); z-index: 2;
+        }
+        .banker-badge .lian-text { margin-left: 4px; }
+        .is-banker { border-top-color: var(--banker-color); }
+        .is-banker .banker-badge { display: block; }
+
+        /* ================= 底部導航 ================= */
+        .bottom-nav {
+            background-color: white; display: flex; justify-content: space-around;
+            padding: 10px 0; padding-bottom: env(safe-area-inset-bottom, 10px);
+            border-top: 1px solid #ddd;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: #888; font-size: 12px; cursor: pointer; width: 20%;
+        }
+        .nav-item i { font-size: 20px; margin-bottom: 4px; }
+        .nav-item.active { color: var(--text-green); font-weight: bold; }
+
+        /* ================= Modal 通用 ================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: flex-end; z-index: 100;
+        }
+        .modal-content {
+            background: white; width: 100%; border-radius: 20px 20px 0 0; padding: 20px;
+            animation: slideUp 0.2s ease-out; max-width: 600px;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .modal-title { font-size: 18px; font-weight: bold; color: var(--text-dark); }
+        .close-btn { background: #f0f0f0; border: none; width: 30px; height: 30px; border-radius: 15px; font-weight: bold; cursor: pointer; color: #555; }
+
+        .submit-btn { width: 100%; background: var(--header-bg); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .reset-btn { width: 100%; background: white; color: var(--danger); border: 1px solid var(--danger); padding: 15px; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+
+        /* ================= 結算 Modal 表單 ================= */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; font-size: 14px;}
+        .player-select { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .p-btn { padding: 12px 5px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer; font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .p-btn.selected { background: var(--header-bg); color: white; border-color: var(--header-bg); }
+        
+        .tai-input-wrap { display: flex; align-items: center; gap: 10px; justify-content: center; }
+        .tai-input-wrap input { width: 80px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 24px; text-align: center; font-weight: bold; color: var(--text-green); pointer-events: none;}
+        .tai-btn { width: 50px; height: 50px; background: #eee; border: none; border-radius: 8px; font-weight: bold; font-size: 24px; cursor: pointer; color: #555;}
+        
+        .formula-display { background: #f8f9fa; border: 1px dashed #ccc; border-radius: 8px; padding: 12px; margin-bottom: 15px; font-size: 13px; color: #444; text-align: left; }
+        .formula-display .highlight { font-weight: bold; color: var(--text-green); font-size: 15px;}
+        .formula-display .score-calc { color: #d35400; font-weight: bold; margin-top: 5px; border-top: 1px solid #ddd; padding-top: 5px;}
+
+        /* ================= 設定頁面樣式 ================= */
+        .page-content { padding: 15px; max-width: 500px; margin: 0 auto; padding-bottom: 30px;}
+        
+        /* 四格玩家設定 */
+        .player-settings-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 25px;
+        }
+        .player-setting-card {
+            background: white; border-radius: 12px; padding: 15px 10px;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #eee;
+        }
+        .player-setting-card .p-label {
+            color: var(--text-green); font-weight: bold; font-size: 14px;
+        }
+        .player-setting-card .p-emoji {
+            font-size: 40px; line-height: 1; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .player-setting-card .p-emoji:active { transform: scale(0.9); }
+        .player-setting-card input {
+            background: #f0f0f0; border: none; padding: 10px; border-radius: 8px;
+            text-align: center; font-size: 15px; width: 90%; font-weight: bold; color: #333;
+        }
+        .player-setting-card input:focus { outline: 1px solid var(--text-green); background: white;}
+
+        /* 分數設定行 */
+        .setting-section-title { color: #666; margin: 15px 0 10px 5px; font-size: 15px; font-weight: bold; display: flex; align-items: center; gap: 5px;}
+        .score-setting-row {
+            background: white; border-radius: 12px; padding: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .score-setting-row .s-label { font-size: 15px; color: #444; }
+        .score-setting-controls { display: flex; align-items: center; gap: 15px; }
+        .score-setting-controls .s-value { font-size: 20px; font-weight: bold; color: var(--text-dark); width: 40px; text-align: center; }
+        .circle-btn {
+            background: var(--plus-minus-btn); color: white; border: none;
+            width: 32px; height: 32px; border-radius: 16px; font-size: 18px;
+            font-weight: bold; display: flex; justify-content: center; align-items: center; cursor: pointer;
+        }
+        .circle-btn:active { background: #245223; }
+
+        /* ================= Emoji Picker Modal ================= */
+        .emoji-picker-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 200;
+        }
+        .emoji-picker-content {
+            background: white; width: 90%; max-width: 400px; border-radius: 16px; padding: 20px;
+            max-height: 80vh; display: flex; flex-direction: column;
+        }
+        .emoji-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); gap: 10px;
+            overflow-y: auto; padding: 10px 0;
+        }
+        .emoji-item {
+            font-size: 32px; text-align: center; cursor: pointer; padding: 5px; border-radius: 8px; transition: background 0.2s;
+        }
+        .emoji-item:hover, .emoji-item:active { background: #f0f0f0; }
+
+        /* 其他 */
+        .history-list { font-size: 14px; }
+        .history-item { padding: 12px 0; border-bottom: 1px solid #eee; display: flex; flex-direction: column; gap: 4px; }
+        .history-time { color: #999; font-size: 12px; }
+
+        .dice-display { display: flex; justify-content: center; gap: 20px; font-size: 60px; margin: 30px 0; color: var(--header-bg); }
+        .dice-sum { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 20px;
+            font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部 -->
+    <div class="header">
+        <h1>台灣麻雀計分器</h1>
+        <button class="header-btn" onclick="confirmReset()">完場結算</button>
+    </div>
+
+    <!-- P1: 計分主頁面 -->
+    <div id="page-score" class="main-content active">
+        <div class="cross-layout">
+            
+            <!-- 北 (上) ID:3 -->
+            <div class="player-card card-top" id="card-3">
+                <div class="banker-badge">莊<span class="lian-text" id="lian-3">連:0</span></div>
+                <div class="card-header-area" onclick="toggleBanker(3)">
+                    <div class="player-title" id="display-name-3">🐻 北 - Kevin</div>
+                    <div class="score-text" id="score-3">0</div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-action btn-win" onclick="openScoreModal(3, 'win')">食糊</button>
+                    <button class="btn-action btn-zimo" onclick="openScoreModal(3, 'zimo')">自摸</button>
+                </div>
+            </div>
+
+            <!-- 西 (左) ID:2 -->
+            <div class="player-card card-left" id="card-2">
+                <div class="banker-badge">莊<span class="lian-text" id="lian-2">連:0</span></div>
+                <div class="card-header-area" onclick="toggleBanker(2)">
+                    <div class="player-title" id="display-name-2">🐼 西 - Zoe</div>
+                    <div class="score-text" id="score-2">0</div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-action btn-win" onclick="openScoreModal(2, 'win')">食糊</button>
+                    <button class="btn-action btn-zimo" onclick="openScoreModal(2, 'zimo')">自摸</button>
+                </div>
+            </div>
+
+            <!-- 東 (右) ID:0 -->
+            <div class="player-card card-right is-banker" id="card-0">
+                <div class="banker-badge">莊<span class="lian-text" id="lian-0">連:0</span></div>
+                <div class="card-header-area" onclick="toggleBanker(0)">
+                    <div class="player-title" id="display-name-0">🐯 東 - Tiffany</div>
+                    <div class="score-text" id="score-0">0</div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-action btn-win" onclick="openScoreModal(0, 'win')">食糊</button>
+                    <button class="btn-action btn-zimo" onclick="openScoreModal(0, 'zimo')">自摸</button>
+                </div>
+            </div>
+
+            <!-- 南 (下) ID:1 -->
+            <div class="player-card card-bottom" id="card-1">
+                <div class="banker-badge">莊<span class="lian-text" id="lian-1">連:0</span></div>
+                <div class="card-header-area" onclick="toggleBanker(1)">
+                    <div class="player-title" id="display-name-1">🐱 南 - Ken</div>
+                    <div class="score-text" id="score-1">0</div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn-action btn-win" onclick="openScoreModal(1, 'win')">食糊</button>
+                    <button class="btn-action btn-zimo" onclick="openScoreModal(1, 'zimo')">自摸</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- P2: 打骰頁面 -->
+    <div id="page-dice" class="main-content">
+        <div class="page-content" style="text-align: center; margin-top: 50px;">
+            <h2 style="color: var(--text-green);">打骰子 (三粒)</h2>
+            <div class="dice-display" id="diceDisplay">
+                <i class="fa-solid fa-dice-one"></i>
+                <i class="fa-solid fa-dice-two"></i>
+                <i class="fa-solid fa-dice-three"></i>
+            </div>
+            <div class="dice-sum" id="diceSumStr">總和: -</div>
+            <button class="submit-btn" style="max-width: 200px;" onclick="rollDice()">擲骰子</button>
+        </div>
+    </div>
+
+    <!-- P3: 紀錄頁面 -->
+    <div id="page-history" class="main-content">
+        <div class="page-content">
+            <h3 style="color: var(--text-green); border-bottom: 2px solid var(--text-green); padding-bottom: 10px; margin-bottom: 10px;">歷史紀錄</h3>
+            <div class="history-list" id="historyList">
+                <div style="text-align: center; color: #888; padding: 20px;">暫無紀錄</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- P4: 設定頁面 -->
+    <div id="page-settings" class="main-content">
+        <div class="page-content">
+            
+            <!-- 玩家設定四格 -->
+            <div class="player-settings-grid">
+                <!-- 0: 東 -->
+                <div class="player-setting-card">
+                    <div class="p-label">#1 玩家 (東)</div>
+                    <div class="p-emoji" id="set-emoji-btn-0" onclick="openEmojiPicker(0)">🐯</div>
+                    <input type="text" id="set-name-0" value="Tiffany" onchange="updatePlayerNames()">
+                </div>
+                <!-- 1: 南 -->
+                <div class="player-setting-card">
+                    <div class="p-label">#2 玩家 (南)</div>
+                    <div class="p-emoji" id="set-emoji-btn-1" onclick="openEmojiPicker(1)">🐱</div>
+                    <input type="text" id="set-name-1" value="Ken" onchange="updatePlayerNames()">
+                </div>
+                <!-- 2: 西 -->
+                <div class="player-setting-card">
+                    <div class="p-label">#3 玩家 (西)</div>
+                    <div class="p-emoji" id="set-emoji-btn-2" onclick="openEmojiPicker(2)">🐼</div>
+                    <input type="text" id="set-name-2" value="Zoe" onchange="updatePlayerNames()">
+                </div>
+                <!-- 3: 北 -->
+                <div class="player-setting-card">
+                    <div class="p-label">#4 玩家 (北)</div>
+                    <div class="p-emoji" id="set-emoji-btn-3" onclick="openEmojiPicker(3)">🐻</div>
+                    <input type="text" id="set-name-3" value="Kevin" onchange="updatePlayerNames()">
+                </div>
+            </div>
+
+            <!-- 分數設定列表 (+ / - 按鈕) -->
+            <div class="setting-section-title"><i class="fa-solid fa-gear"></i> 金額/分數設定</div>
+            
+            <div class="score-setting-row">
+                <div class="s-label">底分</div>
+                <div class="score-setting-controls">
+                    <button class="circle-btn" onclick="adjSetting('base', -5)">−</button>
+                    <span class="s-value" id="dispBase">5</span>
+                    <button class="circle-btn" onclick="adjSetting('base', 5)">+</button>
+                </div>
+            </div>
+
+            <div class="score-setting-row">
+                <div class="s-label">每台分數</div>
+                <div class="score-setting-controls">
+                    <button class="circle-btn" onclick="adjSetting('tai', -5)">−</button>
+                    <span class="s-value" id="dispTai">5</span>
+                    <button class="circle-btn" onclick="adjSetting('tai', 5)">+</button>
+                </div>
+            </div>
+
+            <div class="score-setting-row">
+                <div class="s-label">最大台數 (封頂)</div>
+                <div class="score-setting-controls">
+                    <button class="circle-btn" onclick="adjSetting('maxTai', -10)">−</button>
+                    <span class="s-value" id="dispMaxTai">100</span>
+                    <button class="circle-btn" onclick="adjSetting('maxTai', 10)">+</button>
+                </div>
+            </div>
+            
+            <button class="reset-btn" onclick="confirmReset()">清除所有分數紀錄</button>
+        </div>
+    </div>
+
+    <!-- 底部導航 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchPage('score', this)">
+            <i class="fa-solid fa-chart-simple"></i>
+            <span>計分</span>
+        </div>
+        <div class="nav-item" onclick="switchPage('dice', this)">
+            <i class="fa-solid fa-dice"></i>
+            <span>打骰</span>
+        </div>
+        <div class="nav-item" onclick="switchPage('history', this)">
+            <i class="fa-solid fa-scroll"></i>
+            <span>紀錄</span>
+        </div>
+        <div class="nav-item" onclick="switchPage('settings', this)">
+            <i class="fa-solid fa-gear"></i>
+            <span>設定</span>
+        </div>
+    </div>
+
+    <!-- Emoji Picker Modal -->
+    <div class="emoji-picker-modal" id="emojiModal" onclick="closeEmojiPicker(event)">
+        <div class="emoji-picker-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">選擇動物</div>
+                <button class="close-btn" onclick="closeEmojiPicker()">×</button>
+            </div>
+            <div class="emoji-grid" id="emojiGrid">
+                <!-- Javascript 動態生成動物 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 結算彈窗 -->
+    <div class="modal-overlay" id="scoreModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">輸入台數</div>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            
+            <div style="text-align: center; margin-bottom: 15px; font-size: 18px; color: var(--text-green); font-weight: bold;">
+                <span id="modalWinnerName">🐯 Tiffany</span> <span id="modalActionText">食糊</span>
+            </div>
+
+            <div class="form-group" id="loserSection">
+                <label>請選擇出衝者 (放槍)：</label>
+                <div class="player-select" id="loserSelectDiv"></div>
+            </div>
+
+            <div class="form-group">
+                <label style="text-align: center;">輸入牌型台數<br><span style="font-size: 12px; font-weight: normal; color: #888;">(程式會自動加上莊家台)</span></label>
+                <div class="tai-input-wrap">
+                    <button class="tai-btn" onclick="adjInputTai(-1)"><i class="fa-solid fa-minus"></i></button>
+                    <input type="number" id="inputTai" value="0" readonly>
+                    <button class="tai-btn" onclick="adjInputTai(1)"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+
+            <div class="formula-display" id="formulaDisplay">
+                請先選擇出衝者或輸入台數
+            </div>
+
+            <button class="submit-btn" onclick="submitScore()">確認計算</button>
+        </div>
+    </div>
+    
+    <div class="toast" id="toastMsg">已自動儲存</div>
+
+<script>
+    // 遊戲狀態與預設值
+    let scores = [0, 0, 0, 0]; 
+    let lianCount = [0, 0, 0, 0];
+    let currentBanker = 0;
+    
+    const winds = ['東', '南', '西', '北'];
+    let currentNames = ['Tiffany', 'Ken', 'Zoe', 'Kevin'];
+    let currentEmojis = ['🐯', '🐱', '🐼', '🐻'];
+    
+    // 設定值變數
+    let sBase = 5;
+    let sTai = 5;
+    let sMaxTai = 100;
+
+    // 動物 Emoji 列表
+    const animalEmojis = [
+        '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🐒',
+        '🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦟',
+        '🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🦈','🐊','🐅','豹',
+        '🦓','🦍','🦧','🐘','🦛','🦏','🐪','🦒','🦘','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐈','🦚','🦜','🦢','🦩','🕊','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿','🦔'
+    ];
+    
+    const diceIcons = ['fa-dice-one', 'fa-dice-two', 'fa-dice-three', 'fa-dice-four', 'fa-dice-five', 'fa-dice-six'];
+
+    let pendingWinner = -1;
+    let pendingType = ''; 
+    let selectedLoser = -1;
+    let editingEmojiIdx = -1; // 記錄正在選Emoji的玩家
+
+    // --- 初始化 UI ---
+    function initEmojiPicker() {
+        const grid = document.getElementById('emojiGrid');
+        grid.innerHTML = animalEmojis.map(e => `<div class="emoji-item" onclick="selectEmoji('${e}')">${e}</div>`).join('');
+    }
+
+    function openEmojiPicker(idx) {
+        editingEmojiIdx = idx;
+        document.getElementById('emojiModal').style.display = 'flex';
+    }
+    
+    function closeEmojiPicker(e) {
+        if(e && e.target !== document.getElementById('emojiModal')) return;
+        document.getElementById('emojiModal').style.display = 'none';
+    }
+
+    function selectEmoji(emoji) {
+        if(editingEmojiIdx !== -1) {
+            currentEmojis[editingEmojiIdx] = emoji;
+            document.getElementById(`set-emoji-btn-${editingEmojiIdx}`).innerText = emoji;
+            updatePlayerNames();
+        }
+        closeEmojiPicker();
+    }
+
+    function updatePlayerNames() {
+        for(let i=0; i<4; i++) {
+            currentNames[i] = document.getElementById(`set-name-${i}`).value || `玩家 ${i+1}`;
+            // 同步到主畫面
+            document.getElementById(`display-name-${i}`).innerText = `${currentEmojis[i]} ${winds[i]} - ${currentNames[i]}`;
+        }
+        saveDataAndNotify();
+    }
+
+    // --- 設定值加減控制 ---
+    function adjSetting(type, step) {
+        if (type === 'base') {
+            sBase = Math.max(0, sBase + step);
+            document.getElementById('dispBase').innerText = sBase;
+        } else if (type === 'tai') {
+            sTai = Math.max(0, sTai + step);
+            document.getElementById('dispTai').innerText = sTai;
+        } else if (type === 'maxTai') {
+            sMaxTai = Math.max(10, sMaxTai + step);
+            document.getElementById('dispMaxTai').innerText = sMaxTai;
+        }
+        saveDataAndNotify();
+    }
+
+    // --- Local Storage ---
+    function saveDataAndNotify() {
+        saveData();
+        showToast("已儲存");
+    }
+
+    function saveData() {
+        const data = {
+            scores, lianCount, currentBanker, currentNames, currentEmojis,
+            sBase, sTai, sMaxTai,
+            history: document.getElementById('historyList').innerHTML
+        };
+        localStorage.setItem('mahjongAppData', JSON.stringify(data));
+    }
+
+    function loadData() {
+        const saved = localStorage.getItem('mahjongAppData');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                scores = data.scores || [0, 0, 0, 0];
+                lianCount = data.lianCount || [0, 0, 0, 0];
+                currentBanker = data.currentBanker !== undefined ? data.currentBanker : 0;
+                currentNames = data.currentNames || ['Tiffany', 'Ken', 'Zoe', 'Kevin'];
+                currentEmojis = data.currentEmojis || ['🐯', '🐱', '🐼', '🐻'];
+                
+                sBase = data.sBase !== undefined ? data.sBase : 5;
+                sTai = data.sTai !== undefined ? data.sTai : 5;
+                sMaxTai = data.sMaxTai !== undefined ? data.sMaxTai : 100;
+                
+                if (data.history) document.getElementById('historyList').innerHTML = data.history;
+            } catch (e) {
+                console.error("讀取儲存資料失敗", e);
+            }
+        }
+        
+        // 更新設定頁 UI
+        document.getElementById('dispBase').innerText = sBase;
+        document.getElementById('dispTai').innerText = sTai;
+        document.getElementById('dispMaxTai').innerText = sMaxTai;
+        
+        for(let i=0; i<4; i++) {
+            document.getElementById(`set-name-${i}`).value = currentNames[i];
+            document.getElementById(`set-emoji-btn-${i}`).innerText = currentEmojis[i];
+            document.getElementById(`display-name-${i}`).innerText = `${currentEmojis[i]} ${winds[i]} - ${currentNames[i]}`;
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toastMsg');
+        toast.innerText = msg;
+        toast.style.opacity = '1';
+        setTimeout(() => toast.style.opacity = '0', 2000);
+    }
+
+    // --- 切換分頁 ---
+    function switchPage(pageId, navElement) {
+        document.querySelectorAll('.main-content').forEach(el => el.classList.remove('active'));
+        document.getElementById(`page-${pageId}`).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        navElement.classList.add('active');
+    }
+
+    // --- 換莊/連莊 ---
+    function toggleBanker(index) {
+        if (currentBanker === index) {
+            lianCount[index]++;
+            addHistory(`🔼 <b>${currentEmojis[index]} ${currentNames[index]}</b> 手動加連莊 (目前連 ${lianCount[index]})`);
+        } else {
+            if(confirm(`確定要換【${currentNames[index]}】做莊嗎？（原莊家連莊數將歸零）`)) {
+                lianCount[currentBanker] = 0;
+                currentBanker = index;
+                lianCount[index] = 0;
+                addHistory(`👑 <b>${currentEmojis[index]} ${currentNames[index]}</b> 成為新莊家`);
+            } else { return; }
+        }
+        updateUI();
+        saveData();
+    }
+
+    // --- 結算 Modal 邏輯 ---
+    function openScoreModal(winnerIdx, type) {
+        pendingWinner = winnerIdx;
+        pendingType = type;
+        selectedLoser = -1;
+        document.getElementById('inputTai').value = 0;
+
+        document.getElementById('modalWinnerName').innerText = `${currentEmojis[winnerIdx]} ${currentNames[winnerIdx]}`;
+        
+        if (type === 'zimo') {
+            document.getElementById('modalTitle').innerText = '自摸結算';
+            document.getElementById('modalActionText').innerText = '自摸！(三家賠)';
+            document.getElementById('modalActionText').style.color = '#e67e22';
+            document.getElementById('loserSection').style.display = 'none';
+        } else {
+            document.getElementById('modalTitle').innerText = '食糊結算';
+            document.getElementById('modalActionText').innerText = '食糊！';
+            document.getElementById('modalActionText').style.color = 'var(--text-green)';
+            document.getElementById('loserSection').style.display = 'block';
+            
+            const loserDiv = document.getElementById('loserSelectDiv');
+            loserDiv.innerHTML = '';
+            for(let i=0; i<4; i++) {
+                if (i !== winnerIdx) {
+                    const btn = document.createElement('button');
+                    btn.className = 'p-btn';
+                    btn.innerText = `${currentEmojis[i]} ${currentNames[i]}`;
+                    btn.onclick = function() {
+                        document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('selected'));
+                        this.classList.add('selected');
+                        selectedLoser = i;
+                        updateFormulaPreview(); 
+                    };
+                    loserDiv.appendChild(btn);
+                }
+            }
+        }
+        
+        updateFormulaPreview(); 
+        document.getElementById('scoreModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('scoreModal').style.display = 'none';
+    }
+
+    function adjInputTai(val) {
+        let input = document.getElementById('inputTai');
+        let current = parseInt(input.value) || 0;
+        if(current + val >= 0) {
+            input.value = current + val;
+            updateFormulaPreview(); 
+        }
+    }
+
+    function getBankerTai(pIndex) {
+        return (pIndex === currentBanker) ? (lianCount[pIndex] * 2 + 1) : 0;
+    }
+
+    function updateFormulaPreview() {
+        let baseTai = parseInt(document.getElementById('inputTai').value) || 0;
+        const formulaDiv = document.getElementById('formulaDisplay');
+
+        if (pendingType === 'win' && selectedLoser === -1) {
+            formulaDiv.innerHTML = '請先選擇上方出衝者...';
+            return;
+        }
+
+        let wBankerTai = getBankerTai(pendingWinner);
+        let wBankerStr = wBankerTai > 0 ? ` + 莊家 ${wBankerTai}台` : ``;
+        let html = '';
+
+        if (pendingType === 'win') {
+            let lBankerTai = getBankerTai(selectedLoser);
+            let lBankerStr = lBankerTai > 0 ? ` + 放槍莊 ${lBankerTai}台` : ``;
+            
+            let totalTai = baseTai + wBankerTai + lBankerTai;
+            let finalTai = Math.min(totalTai, sMaxTai);
+            let cappedStr = totalTai > sMaxTai ? ` (已封頂)` : ``;
+
+            html += `<div>台數：牌型 ${baseTai}台${wBankerStr}${lBankerStr} = <span class="highlight">共 ${finalTai} 台</span>${cappedStr}</div>`;
+            
+            let amt = sBase + (finalTai * sTai);
+            html += `<div class="score-calc">計分：${sBase}底 + (${finalTai}台 × ${sTai}分) = 應付 ${amt} 分</div>`;
+            
+        } else if (pendingType === 'zimo') {
+            html += `<div>台數：牌型 ${baseTai}台${wBankerStr} <br><span style="font-size:11px; color:#888;">(另加各家莊台)</span></div>`;
+            html += `<div class="score-calc">每家應付：<br>`;
+            
+            for (let i = 0; i < 4; i++) {
+                if (i === pendingWinner) continue;
+                let lBankerTai = getBankerTai(i);
+                let totalTai = baseTai + wBankerTai + lBankerTai;
+                let finalTai = Math.min(totalTai, sMaxTai);
+                let amt = sBase + (finalTai * sTai);
+                
+                let lBankerTxt = lBankerTai > 0 ? `(+莊${lBankerTai}台)` : ``;
+                html += `• ${currentEmojis[i]} ${currentNames[i]}: ${sBase}底 + ${finalTai}台${lBankerTxt} × ${sTai} = <b>${amt} 分</b><br>`;
+            }
+            html += `</div>`;
+        }
+        formulaDiv.innerHTML = html;
+    }
+
+    function submitScore() {
+        let baseTai = parseInt(document.getElementById('inputTai').value) || 0;
+
+        if (pendingType === 'win' && selectedLoser === -1) {
+            alert("請選擇出衝(放槍)的玩家！");
+            return;
+        }
+
+        let logMsg = "";
+
+        if (pendingType === 'zimo') {
+            let wBankerTai = getBankerTai(pendingWinner);
+            let totalWin = 0;
+            
+            for (let i = 0; i < 4; i++) {
+                if (i === pendingWinner) continue;
+                let lBankerTai = getBankerTai(i);
+                let finalTai = Math.min(baseTai + wBankerTai + lBankerTai, sMaxTai);
+                let amt = sBase + (finalTai * sTai);
+                
+                scores[i] -= amt;
+                totalWin += amt;
+            }
+            scores[pendingWinner] += totalWin;
+            logMsg = `🌟 <b>${currentEmojis[pendingWinner]} ${currentNames[pendingWinner]}</b> 自摸 ${baseTai}台 (+${totalWin}分)`;
+            
+            lianCount[pendingWinner]++;
+        } else {
+            let wBankerTai = getBankerTai(pendingWinner);
+            let lBankerTai = getBankerTai(selectedLoser);
+            
+            let finalTai = Math.min(baseTai + wBankerTai + lBankerTai, sMaxTai);
+            let amt = sBase + (finalTai * sTai);
+            
+            scores[pendingWinner] += amt;
+            scores[selectedLoser] -= amt;
+            logMsg = `🔫 <b>${currentEmojis[pendingWinner]} ${currentNames[pendingWinner]}</b> 食 <b>${currentNames[selectedLoser]}</b> ${baseTai}台 (+${amt}分)`;
+            
+            if (pendingWinner === currentBanker) {
+                lianCount[pendingWinner]++;
+            } else {
+                lianCount[currentBanker] = 0;
+                currentBanker = (currentBanker + 1) % 4;
+                lianCount[currentBanker] = 0;
+            }
+        }
+
+        addHistory(logMsg);
+        updateUI();
+        saveData(); 
+        closeModal();
+    }
+
+    function updateUI() {
+        for (let i = 0; i < 4; i++) {
+            let sEl = document.getElementById(`score-${i}`);
+            sEl.innerText = scores[i];
+            sEl.className = `score-text ${scores[i] < 0 ? 'negative' : ''}`;
+            
+            let card = document.getElementById(`card-${i}`);
+            let lianText = document.getElementById(`lian-${i}`);
+            
+            if (i === currentBanker) {
+                card.classList.add('is-banker');
+                lianText.innerText = `連:${lianCount[i]}`;
+            } else {
+                card.classList.remove('is-banker');
+            }
+        }
+    }
+
+    function addHistory(msg) {
+        const list = document.getElementById('historyList');
+        if (list.innerHTML.includes("暫無紀錄")) list.innerHTML = '';
+        
+        const time = new Date().toLocaleTimeString('zh-HK', {hour12: false, hour: '2-digit', minute:'2-digit'});
+        list.insertAdjacentHTML('afterbegin', `
+            <div class="history-item">
+                <span class="history-time"><i class="fa-regular fa-clock"></i> ${time}</span>
+                <span>${msg}</span>
+            </div>
+        `);
+    }
+
+    function rollDice() {
+        const display = document.getElementById('diceDisplay');
+        const sumText = document.getElementById('diceSumStr');
+        
+        display.style.opacity = '0.5';
+        let counter = 0;
+        let interval = setInterval(() => {
+            let total = 0;
+            let html = '';
+            for(let i=0; i<3; i++) {
+                let v = Math.floor(Math.random() * 6);
+                html += `<i class="fa-solid ${diceIcons[v]}"></i>`;
+                total += (v + 1);
+            }
+            display.innerHTML = html;
+            sumText.innerText = `總和: ${total}`;
+            
+            counter++;
+            if(counter > 10) {
+                clearInterval(interval);
+                display.style.opacity = '1';
+            }
+        }, 50);
+    }
+
+    function confirmReset() {
+        if(confirm("確定要完場並清空所有分數嗎？這會清除所有紀錄及重置莊家。")) {
+            scores = [0, 0, 0, 0];
+            lianCount = [0, 0, 0, 0];
+            currentBanker = 0;
+            document.getElementById('historyList').innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">暫無紀錄</div>';
+            
+            updateUI();
+            saveData(); 
+            
+            switchPage('score', document.querySelector('.nav-item:first-child')); 
+            showToast("分數已清空並儲存");
+        }
+    }
+
+    window.onload = function() {
+        initEmojiPicker();
+        loadData(); 
+        updateUI();
+    };
+
+</script>
+</body>
+</html>
